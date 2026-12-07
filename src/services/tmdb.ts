@@ -1,5 +1,5 @@
 import { config } from '../config';
-import { MovieDetails, MovieSummary, Paginated, TmdbErrorBody } from '../types/tmdb';
+import { MovieDetails, MovieSummary, Paginated, Person, TmdbErrorBody } from '../types/tmdb';
 
 export class TmdbError extends Error {
   constructor(
@@ -46,4 +46,15 @@ export async function getNowPlaying(): Promise<MovieSummary[]> {
 
 export async function getMovie(id: string): Promise<MovieDetails> {
   return tmdbGet<MovieDetails>(`/movie/${encodeURIComponent(id)}`);
+}
+
+export async function searchMovies(query: string): Promise<MovieSummary[]> {
+  const data = await tmdbGet<Paginated<MovieSummary>>('/search/movie', { query });
+  return withPoster(data.results);
+}
+
+// A person result carries their best-known movies in known_for.
+export async function searchPersonMovies(query: string): Promise<MovieSummary[]> {
+  const data = await tmdbGet<Paginated<Person>>('/search/person', { query });
+  return withPoster(data.results[0]?.known_for ?? []);
 }

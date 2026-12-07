@@ -24,6 +24,12 @@ export interface MovieDetails {
   production_companies: ProductionCompany[];
 }
 
+export interface Person {
+  id: number;
+  name: string;
+  known_for: MovieSummary[];
+}
+
 export interface Paginated<T> {
   page: number;
   results: T[];

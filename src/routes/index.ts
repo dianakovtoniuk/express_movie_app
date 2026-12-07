@@ -1,8 +1,13 @@
 import { Router } from 'express';
-import { getMovie, getNowPlaying } from '../services/tmdb';
+import { getMovie, getNowPlaying, searchMovies, searchPersonMovies } from '../services/tmdb';
 import { asyncHandler } from '../utils/asyncHandler';
 
 const router = Router();
+
+interface SearchBody {
+  movieSearch?: string;
+  cat?: string;
+}
 
 router.get(
   '/',
@@ -23,6 +28,21 @@ router.get(
     }
     const movie = await getMovie(id);
     res.render('single-movie', { movie });
+  }),
+);
+
+// cat is either "movie" or "person"
+router.post(
+  '/search',
+  asyncHandler(async (req, res) => {
+    const { movieSearch = '', cat = 'movie' } = req.body as SearchBody;
+    const query = movieSearch.trim();
+    if (!query) {
+      res.redirect('/');
+      return;
+    }
+    const movies = cat === 'person' ? await searchPersonMovies(query) : await searchMovies(query);
+    res.render('index', { heading: `Search results for “${query}”`, movies });
   }),
 );
 

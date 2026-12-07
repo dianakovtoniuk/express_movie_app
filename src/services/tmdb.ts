@@ -1,0 +1,45 @@
+import { config } from '../config';
+import { MovieSummary, Paginated, TmdbErrorBody } from '../types/tmdb';
+
+export class TmdbError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+  ) {
+    super(message);
+    this.name = 'TmdbError';
+  }
+}
+
+async function tmdbGet<T>(path: string, params: Record<string, string> = {}): Promise<T> {
+  const url = new URL(config.apiBaseUrl + path);
+  url.searchParams.set('api_key', config.apiKey);
+  for (const [key, value] of Object.entries(params)) {
+    url.searchParams.set(key, value);
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(url);
+  } catch {
+    throw new TmdbError('Could not reach TMDB', 502);
+  }
+
+  const body: unknown = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const message = (body as TmdbErrorBody | null)?.status_message ?? `TMDB responded with ${response.status}`;
+    throw new TmdbError(message, response.status === 404 ? 404 : 502);
+  }
+
+  return body as T;
+}
+
+export function withPoster(items: MovieSummary[]): MovieSummary[] {
+  return items.filter((item) => item.poster_path);
+}
+
+export async function getNowPlaying(): Promise<MovieSummary[]> {
+  const data = await tmdbGet<Paginated<MovieSummary>>('/movie/now_playing');
+  return withPoster(data.results);
+}

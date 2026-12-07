@@ -1,9 +1,13 @@
 import path from 'path';
-import express from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { config } from './config';
 import indexRouter from './routes/index';
+
+interface HttpError extends Error {
+  status?: number;
+}
 
 const app = express();
 
@@ -32,5 +36,21 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
 app.use('/', indexRouter);
+
+// anything that reaches this point has no matching route
+app.use((_req: Request, _res: Response, next: NextFunction) => {
+  const err: HttpError = new Error('Page not found');
+  err.status = 404;
+  next(err);
+});
+
+app.use((err: HttpError, req: Request, res: Response, _next: NextFunction) => {
+  const status = err.status ?? 500;
+  res.status(status).render('error', {
+    status,
+    message: err.message,
+    stack: req.app.get('env') === 'development' ? err.stack : '',
+  });
+});
 
 export default app;

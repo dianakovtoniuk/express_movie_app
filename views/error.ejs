@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Error <%= status %></title>
+	<%- include('head') %>
+</head>
+<body>
+	<%- include('navbar') %>
+
+	<div class="container">
+		<div class="row">
+			<div class="col-sm-12 text-center">
+				<h1><%= status %></h1>
+				<h3><%= message %></h3>
+				<p><a href="/">Back to the home page</a></p>
+				<% if (stack) { %>
+					<pre class="text-left"><%= stack %></pre>
+				<% } %>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

@@ -6,7 +6,24 @@ import indexRouter from './routes/index';
 
 const app = express();
 
-app.use(helmet());
+app.set('views', path.join(__dirname, '..', 'views'));
+app.set('view engine', 'ejs');
+
+// Bootstrap, jQuery and Google Fonts are loaded from CDNs, so CSP must allow them.
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      useDefaults: true,
+      directives: {
+        'script-src': ["'self'", 'https://cdn.jsdelivr.net'],
+        'style-src': ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net', 'https://fonts.googleapis.com'],
+        'font-src': ["'self'", 'https://cdn.jsdelivr.net', 'https://fonts.gstatic.com'],
+        'img-src': ["'self'", 'data:', 'https://image.tmdb.org'],
+        'upgrade-insecure-requests': null,
+      },
+    },
+  }),
+);
 app.use(morgan('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));

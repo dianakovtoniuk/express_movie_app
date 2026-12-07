@@ -1,5 +1,5 @@
 import { config } from '../config';
-import { MovieSummary, Paginated, TmdbErrorBody } from '../types/tmdb';
+import { MovieDetails, MovieSummary, Paginated, TmdbErrorBody } from '../types/tmdb';
 
 export class TmdbError extends Error {
   constructor(
@@ -42,4 +42,8 @@ export function withPoster(items: MovieSummary[]): MovieSummary[] {
 export async function getNowPlaying(): Promise<MovieSummary[]> {
   const data = await tmdbGet<Paginated<MovieSummary>>('/movie/now_playing');
   return withPoster(data.results);
+}
+
+export async function getMovie(id: string): Promise<MovieDetails> {
+  return tmdbGet<MovieDetails>(`/movie/${encodeURIComponent(id)}`);
 }

@@ -5,6 +5,25 @@ export interface MovieSummary {
   poster_path: string | null;
 }
 
+export interface ProductionCompany {
+  id: number;
+  name: string;
+}
+
+export interface MovieDetails {
+  id: number;
+  title: string;
+  tagline: string;
+  overview: string;
+  homepage: string | null;
+  poster_path: string | null;
+  imdb_id: string | null;
+  budget: number;
+  revenue: number;
+  release_date: string;
+  production_companies: ProductionCompany[];
+}
+
 export interface Paginated<T> {
   page: number;
   results: T[];

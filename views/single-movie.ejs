@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title><%= movie.title %></title>
+	<%- include('head') %>
+</head>
+<body>
+	<%- include('navbar') %>
+
+	<div class="container">
+		<div class="row">
+			<div class="col-sm-8 col-sm-offset-2 text-center">
+				<h1 class="single-movie-title"><%= movie.title %></h1>
+				<h3 class="single-movie-title"><%= movie.tagline %></h3>
+
+				<% if (movie.poster_path) { %>
+					<a href="<%= movie.homepage || '#' %>"><img src="<%= imageBaseUrl + movie.poster_path %>" alt="<%= movie.title %>" /></a>
+				<% } %>
+
+				<p class="overview-header">Movie Synopsis: <span class="single-movie-overview"><%= movie.overview %></span></p>
+			</div>
+		</div>
+	</div>
+
+	<div class="col-sm-12 text-center">
+		<button type="button" class="btn btn-primary btn-lg" data-toggle="modal" data-target="#myModal">
+			More Details
+		</button>
+	</div>
+
+	<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+					<h4 class="modal-title" id="myModalLabel">Movie Information</h4>
+				</div>
+				<div class="modal-body">
+					<% if (movie.imdb_id) { %>
+						<a href="https://www.imdb.com/title/<%= movie.imdb_id %>" target="_blank" rel="noopener">IMDB link</a>
+					<% } %>
+					<p>Budget: $<%= movie.budget.toLocaleString('en-US') %></p>
+					<p>Revenue: $<%= movie.revenue.toLocaleString('en-US') %></p>
+					<p>Release date: <%= movie.release_date %></p>
+					<p>Production companies:</p>
+					<ul>
+						<% movie.production_companies.forEach((company) => { %>
+							<li><%= company.name %></li>
+						<% }) %>
+					</ul>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

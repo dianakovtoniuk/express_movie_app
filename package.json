@@ -5,10 +5,11 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/server.js",
+    "start:local": "node --env-file=.env.local dist/server.js",
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20.6"
   },
   "dependencies": {
     "ejs": "^3.1.10",

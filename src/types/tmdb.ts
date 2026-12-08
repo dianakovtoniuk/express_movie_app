@@ -40,4 +40,6 @@ export interface Paginated<T> {
 export interface TmdbErrorBody {
   status_code?: number;
   status_message?: string;
+  // the mock API reports problems as { msg }
+  msg?: string;
 }

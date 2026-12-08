@@ -11,6 +11,14 @@ export class TmdbError extends Error {
   }
 }
 
+function errorMessage(body: unknown, fallback: string): string {
+  if (typeof body === 'string') {
+    return body;
+  }
+  const error = body as TmdbErrorBody | null;
+  return error?.status_message ?? error?.msg ?? fallback;
+}
+
 async function tmdbGet<T>(path: string, params: Record<string, string> = {}): Promise<T> {
   const url = new URL(config.apiBaseUrl + path);
   url.searchParams.set('api_key', config.apiKey);
@@ -22,13 +30,13 @@ async function tmdbGet<T>(path: string, params: Record<string, string> = {}): Pr
   try {
     response = await fetch(url);
   } catch {
-    throw new TmdbError('Could not reach TMDB', 502);
+    throw new TmdbError('Could not reach the movie API', 502);
   }
 
   const body: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const message = (body as TmdbErrorBody | null)?.status_message ?? `TMDB responded with ${response.status}`;
+    const message = errorMessage(body, `API responded with ${response.status}`);
     throw new TmdbError(message, response.status === 404 ? 404 : 502);
   }
 
@@ -40,12 +48,17 @@ export function withPoster(items: MovieSummary[]): MovieSummary[] {
 }
 
 export async function getNowPlaying(): Promise<MovieSummary[]> {
-  const data = await tmdbGet<Paginated<MovieSummary>>('/movie/now_playing');
+  const data = await tmdbGet<Paginated<MovieSummary>>(config.nowPlayingPath);
   return withPoster(data.results);
 }
 
 export async function getMovie(id: string): Promise<MovieDetails> {
-  return tmdbGet<MovieDetails>(`/movie/${encodeURIComponent(id)}`);
+  const movie = await tmdbGet<MovieDetails>(`/movie/${encodeURIComponent(id)}`);
+  // the mock API used to answer 200 with { msg } for unknown ids
+  if (!movie.title) {
+    throw new TmdbError('Movie ID is not found', 404);
+  }
+  return movie;
 }
 
 export async function searchMovies(query: string): Promise<MovieSummary[]> {
